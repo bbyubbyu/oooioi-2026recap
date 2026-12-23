@@ -18,4 +18,16 @@ else {await auth(r,d.password);let q='?id=eq.'+r.id;if(d.action==='photo'){if(r.
 else if(d.action==='publish'){await db(q,'PATCH',{published:true});out={ok:true}}
 else if(d.action==='edit'){let a=answers(d.answers);a.forEach((x,i)=>x.photos=r.answers[i].photos);await db(q,'PATCH',{answers:a,listed:d.listed===true});out={ok:true}}
 else if(d.action==='delete'){let paths=r.answers.flatMap(a=>a.photos);if(paths.length)await call('/storage/v1/object/recap-photos','DELETE',{prefixes:paths});await db(q,'DELETE');out={ok:true}}
-else throw fail('Unknown action')}}res.status(200).json(out)}catch(e){res.status(e.status||500).json({error:e.status?e.message:'Server request failed. Check configuration and logs.'})}};
+else throw fail('Unknown action')}}res.status(200).json(out)}
+catch(e){
+  console.error('RECAP API ERROR:', {
+    name: e.name,
+    message: e.message,
+    cause: e.cause?.code || null
+  });
+  res.status(e.status || 500).json({
+    error: e.status
+      ? e.message
+      : 'Server request failed. Check configuration and logs.'
+  });
+}};
